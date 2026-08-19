@@ -1,0 +1,83 @@
+```verilog
+// src/alu_4bit.v
+module alu_4bit (
+    input  [3:0] A,
+    input  [3:0] B,
+    input  [2:0] SEL,
+    output reg [3:0] Y,
+    output reg Cout,
+    output Zero
+);
+
+always @(*) begin
+    Y = 4'b0000;
+    Cout = 1'b0;
+
+    case (SEL)
+
+        3'b000: {Cout, Y} = A + B;
+        3'b001: Y = A - B;
+        3'b010: Y = A & B;
+        3'b011: Y = A | B;
+        3'b100: Y = A ^ B;
+        3'b101: Y = ~A;
+        3'b110: Y = A << 1;
+        3'b111: Y = A >> 1;
+
+        default: begin
+            Y = 4'b0000;
+            Cout = 1'b0;
+        end
+
+    endcase
+end
+
+assign Zero = (Y == 4'b0000);
+
+endmodule
+```
+
+```verilog
+// tb/alu_4bit_tb.v
+`timescale 1ns/1ps
+
+module alu_4bit_tb;
+
+reg [3:0] A;
+reg [3:0] B;
+reg [2:0] SEL;
+
+wire [3:0] Y;
+wire Cout;
+wire Zero;
+
+alu_4bit DUT (
+    .A(A),
+    .B(B),
+    .SEL(SEL),
+    .Y(Y),
+    .Cout(Cout),
+    .Zero(Zero)
+);
+
+initial begin
+    $dumpfile("alu_4bit.vcd");
+    $dumpvars(0, alu_4bit_tb);
+
+    A = 4'b1010;
+    B = 4'b0011;
+
+    SEL = 3'b000; #10;
+    SEL = 3'b001; #10;
+    SEL = 3'b010; #10;
+    SEL = 3'b011; #10;
+    SEL = 3'b100; #10;
+    SEL = 3'b101; #10;
+    SEL = 3'b110; #10;
+    SEL = 3'b111; #10;
+
+    $finish;
+end
+
+endmodule
+```
